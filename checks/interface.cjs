@@ -13,12 +13,13 @@ window.matchMedia = () => ({matches: false});
 const requests = [];
 window.fetch = async (path, options) => {
   const name = options.body.name;
-  requests.push([name, path]);
+  // Capture this request's ID before either parallel response is consumed.
+  const id = String(requests.push([name, path]));
   const ok = name !== "broken.csv";
   return {
     ok,
     json: async () => ok
-      ? {id: String(requests.length), name: name.split(".")[0] + ".json", rows: 1, size: 15}
+      ? {id, name: name.split(".")[0] + ".json", rows: 1, size: 15}
       : {error: "Missing CSV header row"}
   };
 };
