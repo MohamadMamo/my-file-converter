@@ -1,10 +1,59 @@
 # My File Converter
 
 Convert tables between **CSV, JSON and Excel (.xlsx)** on your computer.
-Choose two different file extensions. Each conversion creates a new file and
-leaves the original untouched.
+Use the drag-and-drop app or work from the command line. Each conversion
+creates a new file and leaves the original untouched.
 
-## Quick start
+## Open the app
+
+**On Windows**, download the **MyFileConverter-Windows** artifact from a
+successful [Actions run](https://github.com/MohamadMamo/my-file-converter/actions/workflows/tests.yml) while signed in
+to GitHub. Extract the ZIP and open `MyFileConverter.exe`. The portable
+build includes Python and Excel support. It is unsigned and the artifact
+is retained for 30 days.
+
+**From source**, use Python 3.10 or newer. The first command is optional
+if you only work with CSV and JSON.
+
+```sh
+python -m pip install -r requirements-excel.txt
+python app.py
+```
+
+The app opens in your browser. If it doesn't open automatically, copy the
+address printed in the terminal. The app listens only on this computer.
+All interface assets are bundled locally.
+
+1. Drop files onto the page, choose files or select **Try sample files**.
+2. Select one output format. Files already in that format are skipped.
+   For Excel input, you can enter the exact worksheet name.
+3. Choose **Convert**. Two files can run at once. **Stop batch** lets the
+   active files finish and pauses the rest. Resume or retry failures without
+   repeating successful conversions.
+4. Save individual results or download all successful files as a ZIP.
+   Duplicate names in the ZIP get numbered suffixes.
+
+Save your results before clearing the batch, refreshing or quitting. The
+app keeps temporary outputs until you clear them or stop the app. Use
+the power button or press Ctrl+C in the terminal to stop it. Closing the
+browser tab alone leaves the local process running.
+
+## Convert a batch from the command line
+
+```sh
+python batch.py examples/inventory.csv examples/inventory.json --to xlsx -o converted
+```
+
+The output folder is created if needed. This example creates
+`inventory.xlsx` and `inventory (2).xlsx` in a fresh folder. Existing names
+are reserved before processing. A failure is reported per file, the
+other jobs continue, and the final exit code is nonzero if any input
+failed. In the CLI, requesting a file's existing format counts as an error.
+
+Use `--jobs 1` to reduce memory use for large workbooks. Use `--sheet`
+to select a worksheet for all Excel inputs in a mixed batch.
+
+## Convert one file
 
 Use Python 3.10 or newer. From the project directory, try both directions
 with the included inventory. CSV and JSON need only the standard library.
@@ -113,7 +162,15 @@ python -m unittest -v
 
 Install the Excel packages to include the workbook tests. The suite also
 checks operation without those packages, malformed input, large files,
-interrupted writes and competing writers.
+interrupted writes, competing writers, batch naming and ZIP downloads.
+
+To run the optional interface checks with Node.js, use the commands below
+from the repository root. The app itself does not require Node.js.
+
+```sh
+npm install --no-save --no-package-lock --ignore-scripts jsdom@26.1.0
+node checks/interface.cjs
+```
 
 ## License
 

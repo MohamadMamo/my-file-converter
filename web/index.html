@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My File Converter</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="data:,">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="icons" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="brand" viewBox="0 0 40 40">
+      <rect x="1" y="1" width="38" height="38" rx="12" fill="#6545ea" stroke="none"/>
+      <path d="M9 17v-1a3 3 0 0 1 3-3h16m-5-5 5 5-5 5M31 23v1a3 3 0 0 1-3 3H12m5 5-5-5 5-5" stroke="white" stroke-width="2.8"/>
+    </symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.5 14A9 9 0 0 1 10 3.5a8.6 8.6 0 1 0 10.5 10.5Z"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></symbol>
+    <symbol id="exit" viewBox="0 0 24 24"><path d="M12 2v10M6.5 5.5a9 9 0 1 0 11 0"/></symbol>
+    <symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.3 2.7c-1 .6-1.3 1.1-1.3 2.3m0 3h.01"/></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5m-14 7v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5m-14 4v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+    <symbol id="sample" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7l-6 9a1.4 1.4 0 0 0 1.2 2h13.6a1.4 1.4 0 0 0 1.2-2l-6-9V3M7 15h10"/></symbol>
+    <symbol id="csv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11"/></symbol>
+    <symbol id="json" viewBox="0 0 24 24"><path d="M9 3H7a2 2 0 0 0-2 2v4a3 3 0 0 1-3 3 3 3 0 0 1 3 3v4a2 2 0 0 0 2 2h2m6-18h2a2 2 0 0 1 2 2v4a3 3 0 0 0 3 3 3 3 0 0 0-3 3v4a2 2 0 0 1-2 2h-2"/></symbol>
+    <symbol id="xlsx" viewBox="0 0 24 24"><path d="M6 12 11 19m0-7-5 7M4 8V5a2 2 0 0 1 2-2h10l4 4v12a2 2 0 0 1-2 2h-3M15 3v5h5"/></symbol>
+  </svg>
+  <header>
+    <div class="nav wrap">
+      <div class="brand"><svg><use href="#brand"/></svg>My File Converter</div>
+      <span class="local"><i></i>Running locally</span>
+      <button id="theme" class="icon" title="Toggle dark mode" aria-label="Toggle dark mode"><svg><use href="#moon"/></svg></button>
+      <button id="helpBtn" class="icon" title="Help" aria-label="Help"><svg><use href="#help"/></svg></button>
+      <button id="quit" class="icon" title="Quit app" aria-label="Quit app"><svg><use href="#exit"/></svg></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>Convert files</h1>
+        <p>Switch between CSV, JSON and Excel, one file or a batch at a time.</p>
+      </div>
+      <button id="samples" class="link"><svg><use href="#sample"/></svg>Try sample files</button>
+    </div>
+    <div class="workspace">
+      <section id="files" class="panel" aria-label="Input files">
+        <input hidden id="picker" type="file" accept=".csv,.json,.xlsx" multiple>
+        <button id="drop" type="button">
+          <svg class="art" viewBox="0 0 240 144" fill="none" stroke="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="back" x2="0.5" y2="1">
+                <stop stop-color="#b298ff"/><stop offset="1" stop-color="#7754e8"/>
+              </linearGradient>
+              <linearGradient id="front" x2="0.36" y2="1">
+                <stop stop-color="#a88fff"/><stop offset="1" stop-color="#6846e9"/>
+              </linearGradient>
+              <linearGradient id="paper" x2="0.3" y2="1">
+                <stop stop-color="#fff"/><stop offset="1" stop-color="#eae6ff"/>
+              </linearGradient>
+            </defs>
+            <ellipse cx="122" cy="130" rx="77" ry="6" fill="#7753eb" opacity=".10"/>
+            <g stroke="#ad94ff" stroke-width="2.5">
+              <path d="M28 52h10m-5-5v10M195 101h9m-4.5-4.5v9M172 15h7m-3.5-3.5v7"/>
+              <circle cx="204" cy="54" r="3"/><circle cx="48" cy="101" r="2" fill="#ad94ff" stroke="none"/>
+            </g>
+            <path d="M57 55a9 9 0 0 1 9-10h35l11 11h64a8 8 0 0 1 8 8l-9 58H64Z" fill="url(#back)"/>
+            <g transform="rotate(-16 104 66)">
+              <rect x="76" y="20" width="61" height="77" rx="7" fill="url(#paper)" stroke="#d4cbff" stroke-width="1.5"/>
+              <rect x="86" y="31" width="28" height="25" rx="5" fill="#d0f7ea"/>
+              <path d="M92 37h15v13H92zm0 5h15m-9 0v8" stroke="#1b9b77" stroke-width="2" fill="none"/>
+              <path d="M87 64h36m-36 8h26" stroke="#cfc8ff" stroke-width="4"/>
+            </g>
+            <g transform="rotate(13 146 67)">
+              <rect x="112" y="20" width="55" height="80" rx="7" fill="url(#paper)" stroke="#dad2ff" stroke-width="1.5"/>
+              <path d="M135 33h-4v8l-4 3 4 3v7h4m9-21h4v8l4 3-4 3v7h-4" fill="none" stroke="#ef9b27" stroke-width="3"/>
+              <path d="M123 64h32m-32 8h22" stroke="#cfc8ff" stroke-width="4"/>
+            </g>
+            <path d="M59 74q-1-8 8-8h42l10-8h60q10 0 8 10l-8 52q-1 9-11 9H77q-9 0-10-9Z" fill="url(#front)" stroke="#bbabff" stroke-width="1.5"/>
+            <path d="M122 110V82m-12 12 12-12 12 12" stroke="white" stroke-width="6"/>
+          </svg>
+          <strong>Drop your files here</strong>
+          <span class="hint">CSV, JSON or XLSX</span>
+          <span class="choose"><svg><use href="#upload"/></svg>Choose files</span>
+        </button>
+        <div id="queue" hidden>
+          <div class="row"><h2 id="queueTitle">Files</h2><button class="link" id="clear">Clear all</button></div>
+          <ul id="items"></ul>
+          <div id="progressBox" hidden>
+            <div class="row"><span id="status" role="status"></span><button class="link" id="stop">Stop batch</button></div>
+            <progress id="progress" value="0" max="1"></progress>
+          </div>
+        </div>
+        <p id="notice" role="alert" hidden></p>
+      </section>
+      <section class="panel settings" aria-label="Conversion options">
+        <h2>Output format</h2>
+        <div id="formats" role="group" aria-label="Output format">
+          <button data-format="csv"><span class="tile csv"><svg><use href="#csv"/></svg></span>
+            <span>CSV<small>Comma-separated values</small></span><i></i></button>
+          <button data-format="json" aria-pressed="true"><span class="tile json"><svg><use href="#json"/></svg></span>
+            <span>JSON<small>Array of objects</small></span><i></i></button>
+          <button data-format="xlsx"><span class="tile xlsx"><svg><use href="#xlsx"/></svg></span>
+            <span>Excel<small>Workbook (.xlsx)</small></span><i></i></button>
+        </div>
+        <div id="sheetBox" hidden>
+          <label for="sheet">Worksheet name <small>Optional</small></label>
+          <input id="sheet" placeholder="First worksheet" autocomplete="off">
+        </div>
+        <div class="actions">
+          <button class="primary" id="convert" disabled>Convert files <svg><use href="#arrow"/></svg></button>
+          <a id="bundle" class="primary" hidden download><svg><use href="#download"/></svg>Download ZIP</a>
+          <button class="link" id="reset" hidden>Start a new batch</button>
+        </div>
+      </section>
+    </div>
+    <p class="privacy"><svg><use href="#lock"/></svg>Files stay on your computer. Your originals are never changed.</p>
+  </main>
+  <dialog id="dialog">
+    <h2 id="title"></h2>
+    <p id="details"></p>
+    <div class="row"><button id="cancel" class="link">Cancel</button><button class="primary" id="confirm">OK</button></div>
+  </dialog>
+</body>
+</html>

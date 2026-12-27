@@ -32,3 +32,31 @@ jobs:
         run: python -m pip install -r requirements-excel.txt
       - name: Run conversion tests
         run: python -m unittest -v
+      - name: Check interface behavior in an isolated DOM
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.14'
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts jsdom@26.1.0
+          node checks/interface.cjs
+
+  windows-app:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build portable Windows app
+        run: |
+          python -m pip install -r requirements-excel.txt "pyinstaller>=6.16,<7"
+          python -m PyInstaller --onefile --name MyFileConverter --add-data "web:web" app.py
+      - name: Launch app and convert a workbook
+        run: python checks/windows_smoke.py dist/MyFileConverter.exe
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MyFileConverter-Windows
+          path: dist/MyFileConverter.exe
+          if-no-files-found: error
+          retention-days: 30
