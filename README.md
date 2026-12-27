@@ -1,29 +1,31 @@
 # My File Converter
 
-Convert **CSV to JSON** from the command line with Python 3.10 or newer.
-The converter uses only the standard library and runs locally. Every field
-stays a string, so product IDs such as `007` keep their leading zeros.
+Convert tables between **CSV, JSON and Excel (.xlsx)** on your computer.
+Choose two different file extensions. Each conversion creates a new file and
+leaves the original untouched.
 
-## Try it
+## Quick start
 
-From the project directory, run the included example with a fresh output name.
+Use Python 3.10 or newer. From the project directory, try both directions
+with the included inventory. CSV and JSON need only the standard library.
 
 ```sh
 python converter.py examples/inventory.csv inventory.json
+python converter.py inventory.json restored.csv
 ```
 
-Use `py` on Windows or `python3` on macOS and Linux if needed. The command
-prints `Converted 1 row` and creates `inventory.json` in the current directory.
-Compare it with the [expected output](examples/inventory.json).
+Use `py` on Windows or `python3` on macOS and Linux if needed. If a
+destination already exists, choose a fresh filename.
 
-The [sample CSV](examples/inventory.csv) has a comma inside the quoted item name.
+The [sample CSV](examples/inventory.csv) has a leading zero and a comma
+inside the quoted item name.
 
 ```csv
 id,item,finish
 007,"حامل, هاتف",matte
 ```
 
-The two parts of the name stay together in the JSON array.
+Both survive the conversion to [JSON](examples/inventory.json).
 
 ```json
 [
@@ -35,40 +37,73 @@ The two parts of the name stay together in the JSON array.
 ]
 ```
 
-## Convert your own file
+## Excel support
+
+Install the optional packages once in your Python environment. You can
+read and write workbooks without a copy of Microsoft Excel.
 
 ```sh
-python converter.py "my data.csv" "my data.json"
+python -m pip install -r requirements-excel.txt
 ```
 
-The first path is the input. The second must be a **new file** in an existing
-directory. Choose another filename to run the conversion again. Use
-`python converter.py --help` for the command syntax.
+Try the four Excel conversions with the same inventory.
 
-| Input | Result |
+```sh
+python converter.py examples/inventory.csv stock.xlsx
+python converter.py examples/inventory.json products.xlsx
+python converter.py stock.xlsx stock.csv
+python converter.py products.xlsx products.json --sheet Data
+```
+
+The converter reads the first worksheet by default. To export another one,
+supply its exact name, for example `--sheet "Work orders"`. If the name
+doesn't match, the error lists the available worksheets.
+
+New workbooks have a single **Data** sheet with a frozen header, filters
+and column widths based on the content. All cells are written as text, so
+`007` stays intact and a value like `=1+1` remains literal text.
+
+## What happens to your data
+
+The converter preserves row order and column order. It trims surrounding
+whitespace from column names and requires unique, nonempty names. Data
+values keep their spaces. CSV and JSON input can include a UTF-8 byte-order
+mark. Text output is UTF-8.
+
+| Source | Rules |
 | --- | --- |
-| Comma-separated UTF-8 with or without a byte-order mark | A UTF-8 JSON array with one object per data row, in input order |
-| First row | Column names become keys in the same order. Surrounding whitespace is trimmed. Names must be unique and nonempty after trimming. |
-| Data cells | Empty cells become `""`. Spaces, quoted commas, doubled quotes and embedded line breaks are preserved. |
-| Header row only | An empty array (`[]`) |
+| CSV | Use a comma delimiter and a header row. Quoted commas, doubled quotes and embedded line breaks are supported. Each row must have exactly the header's field count. |
+| JSON | Supply a nonempty array of flat objects. The first object sets the column order. Later objects can reorder their keys but must have the same set. Duplicate keys, nested data and nonstandard numbers are rejected. |
+| Excel | Use a rectangular table starting at A1 with column names in the first row. Missing cells become empty strings. Paste formulas as values before exporting. Older `.xls` files are unsupported. |
 
-Each data row must have exactly as many fields as the header. A blank line
-counts as a row with zero fields. The converter reports invalid input on
-standard error and exits with a nonzero status. For a multiline record,
-a column-count error gives the line where the record ends.
+- A header-only CSV or worksheet produces `[]` in JSON. An empty JSON
+  array has no column names, so it cannot be converted back to a table.
+- JSON output uses strings for all cell values. On JSON input, numbers
+  retain their written form, booleans become `true` or `false`, and
+  `null` becomes an empty cell.
+- Excel dates and times use ISO format. Excel display formats such as
+  currency symbols and zero padding are lost. Store identifiers as text
+  in the original workbook to keep their leading zeros.
+- CSV contains plain field values. Spreadsheet apps can interpret text
+  beginning with `=` as a formula when opening CSV. Choose `.xlsx` output
+  to store those fields explicitly as text.
 
 ## File size and output safety
 
-The converter processes one record at a time. Memory use depends on the
-header and the largest record. Python's default CSV field limit is 131,072
-characters per field. Allow enough space for the complete JSON file, which
-can be larger than the CSV because each object repeats the column names.
+CSV to JSON streams one row at a time. JSON input and Excel output are
+held in memory. Excel input reads worksheet rows incrementally. Python's
+default CSV field limit is 131,072 characters. Excel output rejects cells
+longer than 32,767 characters to prevent truncation.
 
-The source is opened read-only. The converter writes to a temporary directory
-beside the destination and makes the output visible only after a successful
-write. It refuses to overwrite an existing path, even if another program
-creates it during conversion. On macOS and Linux the destination filesystem
-must support hard links. On Windows the converter uses a rename.
+Allow space for the complete output in the destination directory. The
+converter stages the output there and publishes it only after writing
+succeeds. It refuses to overwrite a file even if another program creates
+it during conversion. On macOS and Linux the destination filesystem must
+support hard links. On Windows the converter uses a rename.
+
+Errors go to standard error and return a nonzero exit status. For a
+multiline CSV record, a column-count error identifies the line where
+the record ends. Use `python converter.py --help` for command syntax.
 
 ## Run the tests
 
@@ -76,8 +111,9 @@ must support hard links. On Windows the converter uses a rename.
 python -m unittest -v
 ```
 
-The tests cover the example, quoted and multilingual data, malformed input,
-large files, write failures and competing writes.
+Install the Excel packages to include the workbook tests. The suite also
+checks operation without those packages, malformed input, large files,
+interrupted writes and competing writers.
 
 ## License
 
